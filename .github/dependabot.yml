@@ -10,3 +10,6 @@ updates:
     schedule:
       interval: monthly
     open-pull-requests-limit: 5
+    # A release must be a week old before Dependabot proposes it (sec.oktul.com, 28.11.2026).
+    cooldown:
+      default-days: 7
