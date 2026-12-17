@@ -459,16 +459,19 @@ Claim names checked against Atlassian's _Forge Remote essentials_ on 2026-10-15.
 | R-11        | On SIGTERM or SIGINT: `/readyz` turns false, the server stops accepting, in-flight requests finish within `RELAY_SHUTDOWN_GRACE` (15 s), the key loop stops, and the process exits.                                                                                          |
 | R-13        | All settings are parsed and checked before the listener opens. The first error names the setting and exits with code 2. An unreachable upstream or JWKS never stops startup.                                                                                                 |
 
-**Post-quantum TLS at the proxy (2026-12-17).** Atlassian announced on
-2026-12-11 that from 2027-02-22 every server an app's data reaches that the
-app controls must accept TLS 1.3 only, use hybrid post-quantum key exchange
-when the client offers it, and present no ECDSA P-256 certificate or chain
-(P-384 or RSA 2048-bit and up); it scans Forge Remotes daily from 2026-12-14.
-The relay serves plain HTTP and the proxy terminates TLS (§6.3 of
-`docs/SETUP.md`), so the change is in the shipped `deploy/Caddyfile`:
-`protocols tls1.3`, `curves x25519mlkem768 x25519` and `key_type p384`,
-because Caddy's default ACME key is P-256. The relay image and protocol are
-unchanged. A customer on another proxy follows `docs/SETUP.md` §6.3, item 1.
+**Post-quantum TLS at the proxy (2026-12-17).** Atlassian's security
+requirement 3 (revised 2026-12-10) asks every server an app controls that
+handles Atlassian data for TLS 1.3 with 1.2 at most as a fallback, HSTS for
+at least a year, hybrid post-quantum key exchange when the client offers it,
+and no ECDSA P-256 certificate or CA; Atlassian scans Forge Remotes daily
+from 2026-12-14. The relay serves plain HTTP and the proxy terminates TLS
+(`docs/SETUP.md` §6.3), so the change is in the shipped `deploy/Caddyfile`:
+`curves x25519mlkem768 x25519`, `key_type p384` (Caddy's default ACME key is
+P-256), `protocols tls1.2 tls1.3` and a one-year `Strict-Transport-Security`
+header. The relay image and protocol are unchanged, and the relay's own
+outbound TLS 1.2 floor to TARA and the JWKS (§5) is a client setting this
+rule does not cover. A customer on another proxy follows `docs/SETUP.md`
+§6.3, item 1.
 
 **Write deadline (2026-10-15).** net/http starts `WriteTimeout` when the
 request header has been read, so a slow body or an unknown-key wait would
