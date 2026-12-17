@@ -463,7 +463,8 @@ Claim names checked against Atlassian's _Forge Remote essentials_ on 2026-10-15.
 requirement 3 (revised 2026-12-10) asks every server an app controls that
 handles Atlassian data for TLS 1.3 with 1.2 at most as a fallback, HSTS for
 at least a year, hybrid post-quantum key exchange when the client offers it,
-and no ECDSA P-256 certificate or CA; Atlassian scans Forge Remotes daily
+and no ECDSA P-256 leaf or CA key. Atlassian announced 2027-02-22 as the
+hybrid key exchange and certificate deadline and scans Forge Remotes daily
 from 2026-12-14. The relay serves plain HTTP and the proxy terminates TLS
 (`docs/SETUP.md` §6.3), so the change is in the shipped `deploy/Caddyfile`:
 `curves x25519mlkem768 x25519`, `key_type p384` (Caddy's default ACME key is
@@ -471,7 +472,9 @@ P-256), `protocols tls1.2 tls1.3` and a one-year `Strict-Transport-Security`
 header. The relay image and protocol are unchanged, and the relay's own
 outbound TLS 1.2 floor to TARA and the JWKS (§5) is a client setting this
 rule does not cover. A customer on another proxy follows `docs/SETUP.md`
-§6.3, item 1.
+§6.3, item 1. Caddy's key type controls the leaf key at issuance. The setup
+guide tells operators how to verify the certificate and CA chain and
+reissue a stored certificate when needed.
 
 **Write deadline (2026-10-15).** net/http starts `WriteTimeout` when the
 request header has been read, so a slow body or an unknown-key wait would
