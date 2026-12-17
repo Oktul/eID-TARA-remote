@@ -314,7 +314,9 @@ must:
    a `max-age` of at least one year, hybrid post-quantum key exchange
    (`X25519MLKEM768` or `SecP384r1MLKEM1024`) when the client offers it, and a
    certificate on ECDSA P-384 or RSA 2048-bit or larger, issued through no
-   ECDSA P-256 CA. Atlassian scans Forge Remotes daily from 2026-12-14.
+   ECDSA P-256 root or intermediate CA. Atlassian announced a 2027-02-22
+   deadline for hybrid key exchange and the certificate changes. Daily Forge
+   Remote scans began on 2026-12-14.
 2. **Admit only Atlassian's egress ranges** (S-9). The relay does not filter
    addresses itself, because it would have to trust `X-Forwarded-For`
    (`PLAN.md` §9). The FIT remains the authentication; the filter keeps
@@ -372,10 +374,16 @@ your data processing agreements.
 - HTTP/1.1 and HTTP/2 from clients, but no HTTP/3: the compose file
   publishes no UDP port;
 - TLS 1.2 and 1.3, `X25519MLKEM768` before `X25519`, HSTS for one year, and
-  a P-384 certificate key instead of Caddy's default P-256 (section 6.3,
-  item 1). A certificate Caddy
-  obtained before this setting keeps its P-256 key until it renews; delete it
-  from the `caddy_data` volume to get a P-384 one at once.
+  a P-384 certificate key for new issuance (section 6.3, item 1). The
+  shipped Caddy version supports the X25519 hybrid group. Clients need
+  either that group or classical X25519 to connect.
+
+Caddy can keep serving a previously issued certificate until renewal. Check
+that the certificate in use has a P-384 leaf and that its chain, including
+its trust anchor, has no ECDSA P-256 CA. If you need reissuance before renewal,
+stop Caddy, back up and move the site's stored certificate, key and metadata
+out of `caddy_data`, and start Caddy again. Verify the replacement after ACME
+issuance succeeds. Until then, HTTPS may be unavailable.
 
 You change two things:
 
