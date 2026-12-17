@@ -1,6 +1,6 @@
 # eID TARA Remote — Plan
 
-_Status 2026-11-26: Phases 1 and 2 are implemented ahead of Phase 0 (D10)
+_Status 2026-12-17: Phases 1 and 2 are implemented ahead of Phase 0 (D10)
 and checked locally and in CI (§16). Phase 0 ran on 2026-10-16: every gate
 passed except PINNED, which needs a site with data residency (§14). Phase 3
 is on the Forge app's main line since 2026-10-18 (owner's go-ahead); a TARA
@@ -16,7 +16,7 @@ everything it should; of its low and info findings, SR-4, SR-5, SR-8 and
 SR-9 are fixed, the owner decided SR-5, SR-6 and SR-7, and SR-1 (FIT
 replay) is closed without a fix, since a spike showed Forge reuses FITs
 across calls (§14 Phase 4). The soak passed on 2026-10-21 (§13). The
-toolchain is Go 1.27.4 since 2026-11-19 (GO-2026-6859, §16). `LICENSE` and
+toolchain is Go 1.27.5 since 2026-12-17 (§16). `LICENSE` and
 `SECURITY.md` are in since 2026-11-24, and the image carries the licence
 text (§7, §16). `main` is in the repository `Oktul/eID-TARA-remote` since
 2026-11-24, with its history rewritten to one author, and the repository is
@@ -2074,6 +2074,27 @@ A Claude session wrote both branches (`claude/release-1.0.2` on
 `release/1.0`, `claude/sync-1.0.2` on `main`). The review was one
 independent Claude agent, not Codex: round 2 of AGENTS.md is owed if the
 owner wants it. No Go file changed, so the Go checks were not rerun.
+
+**Go 1.27.5 (2026-12-17).** `v1.0.2` was merged to `release/1.0` on
+2026-11-26 but never tagged, so the deploy files named an image that did not
+exist, and `go-patch.yml` stopped at the untagged commit (issue
+`go-patch: release/1.0 has unreleased commits`), as §12 requires. Go 1.27.5
+therefore did not ship by itself. The weekly scan of 2026-12-14 failed on
+`main`, `release/1.0` and the published `1.0` binaries: `govulncheck` finds
+GO-2026-7052, GO-2026-7051, GO-2026-7049 (`net/http`) and GO-2026-7038
+(`encoding/json`, which also decodes tokens not yet verified), all fixed in
+Go 1.27.5. Whether a caller can exploit them in the relay was not assessed.
+They would fail `release.yml` before it publishes, and a `v*` tag can be
+neither moved nor deleted, so `v1.0.2` takes Go 1.27.5 before it is tagged.
+`go.mod`'s toolchain and the `Dockerfile` builder (tag and index digest)
+were moved by hand on `release/1.0` and `main`.
+
+Checks on both branches: every check of `source-checks.sh` (`gofmt`, `go
+vet`, `staticcheck`, `go test -race`, `govulncheck` with no vulnerabilities,
+`gitleaks`, the release-script cases) passes in the pinned Go 1.27.5
+builder, and `go test ./...` on Windows; the linux/amd64 image builds and
+passes `.github/scripts/smoke.sh`. No source, test, workflow or protocol
+change.
 
 Primary references consulted for the review on 2026-10-15:
 
