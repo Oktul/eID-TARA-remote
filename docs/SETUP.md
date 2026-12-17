@@ -308,7 +308,12 @@ The reverse proxy is part of the relay's protection (`PLAN.md` §6, S-9). It
 must:
 
 1. **Terminate TLS** for your public name and pass the request to the relay
-   over HTTP/1.1, with `Authorization` unchanged and exactly once.
+   over HTTP/1.1, with `Authorization` unchanged and exactly once. From
+   2027-02-22 Atlassian requires TLS 1.3 only, the hybrid post-quantum key
+   exchange `X25519MLKEM768` when the client offers it, and a certificate and
+   chain on P-384 or RSA 2048-bit or larger, never ECDSA P-256
+   ([Atlassian's security requirements](https://developer.atlassian.com/platform/marketplace/security-requirements/)).
+   Atlassian scans Forge Remotes daily from 2026-12-14.
 2. **Admit only Atlassian's egress ranges** (S-9). The relay does not filter
    addresses itself, because it would have to trust `X-Forwarded-For`
    (`PLAN.md` §9). The FIT remains the authentication; the filter keeps
@@ -364,7 +369,11 @@ your data processing agreements.
   proxy logs, which record URIs and header values, dropped. Caddy's other
   logs, such as certificate renewals, go to its container output;
 - HTTP/1.1 and HTTP/2 from clients, but no HTTP/3: the compose file
-  publishes no UDP port.
+  publishes no UDP port;
+- TLS 1.3 only, `X25519MLKEM768` before `X25519`, and a P-384 certificate key
+  instead of Caddy's default P-256 (section 6.3, item 1). A certificate Caddy
+  obtained before this setting keeps its P-256 key until it renews; delete it
+  from the `caddy_data` volume to get a P-384 one at once.
 
 You change two things:
 
