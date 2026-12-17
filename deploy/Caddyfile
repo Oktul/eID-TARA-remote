@@ -28,6 +28,19 @@
 
 # Replace with the relay's public DNS name; Caddy obtains its certificate.
 relay.example.com {
+	# Atlassian's TLS rule for servers that handle Atlassian data (security
+	# requirement 3, revised 2026-12-10; Atlassian scans Forge Remotes daily
+	# from 2026-12-14; PLAN.md §6, decision 2026-12-17): TLS 1.2 or 1.3,
+	# hybrid post-quantum key exchange first, HSTS for at least a year, and no
+	# ECDSA P-256 certificate. Caddy's default ACME key is P-256, so the key is
+	# P-384, and its CAs sign ECDSA keys from P-384 chains.
+	tls {
+		protocols tls1.2 tls1.3
+		key_type p384
+		curves x25519mlkem768 x25519
+	}
+	header Strict-Transport-Security "max-age=31536000"
+
 	# S-9 (PLAN.md §9, §10): accept only Atlassian's egress ranges. Replace the
 	# documentation ranges below with the current ones published at
 	# https://ip-ranges.atlassian.com/ and keep them up to date. remote_ip is

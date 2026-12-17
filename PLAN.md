@@ -456,6 +456,20 @@ Claim names checked against Atlassian's _Forge Remote essentials_ on 2026-10-15.
 | R-11        | On SIGTERM or SIGINT: `/readyz` turns false, the server stops accepting, in-flight requests finish within `RELAY_SHUTDOWN_GRACE` (15 s), the key loop stops, and the process exits.                                                                                          |
 | R-13        | All settings are parsed and checked before the listener opens. The first error names the setting and exits with code 2. An unreachable upstream or JWKS never stops startup.                                                                                                 |
 
+**Post-quantum TLS at the proxy (2026-12-17).** Atlassian's security
+requirement 3 (revised 2026-12-10) asks every server an app controls that
+handles Atlassian data for TLS 1.3 with 1.2 at most as a fallback, HSTS for
+at least a year, hybrid post-quantum key exchange when the client offers it,
+and no ECDSA P-256 certificate or CA; Atlassian scans Forge Remotes daily
+from 2026-12-14. The relay serves plain HTTP and the proxy terminates TLS
+(`docs/SETUP.md` §6.3), so the change is in the shipped `deploy/Caddyfile`:
+`curves x25519mlkem768 x25519`, `key_type p384` (Caddy's default ACME key is
+P-256), `protocols tls1.2 tls1.3` and a one-year `Strict-Transport-Security`
+header. The relay image and protocol are unchanged, and the relay's own
+outbound TLS 1.2 floor to TARA and the JWKS (§5) is a client setting this
+rule does not cover. A customer on another proxy follows `docs/SETUP.md`
+§6.3, item 1.
+
 **Write deadline (2026-10-15).** net/http starts `WriteTimeout` when the
 request header has been read, so a slow body or an unknown-key wait would
 use up time the answer needs, and a token exchange could succeed upstream
@@ -2095,6 +2109,17 @@ vet`, `staticcheck`, `go test -race`, `govulncheck` with no vulnerabilities,
 builder, and `go test ./...` on Windows; the linux/amd64 image builds and
 passes `.github/scripts/smoke.sh`. No source, test, workflow or protocol
 change.
+
+**Proxy TLS settings in `v1.0.2` (2026-12-17, owner: "including the caddy
+settings").** `v1.0.2` also carries `main`'s `deploy/Caddyfile` and
+`docs/SETUP.md` changes for Atlassian's security requirement 3 (§6), because
+customers copy the deploy files from the release tag. They configure the
+optional proxy, not the relay, so the patch rule of §12 holds. Checked with
+the pinned Caddy 2.11.7 image: the Caddyfile validates, and with Caddy's
+internal CA in place of ACME a Go 1.27.5 client gets TLS 1.3 with
+`X25519MLKEM768`, falls back to `X25519` and to TLS 1.2, and is refused on
+TLS 1.1; the leaf key is P-384 and HSTS is sent. A client that offers only
+P-256 key exchange is refused. Issuance by Let's Encrypt was not tested.
 
 Primary references consulted for the review on 2026-10-15:
 
