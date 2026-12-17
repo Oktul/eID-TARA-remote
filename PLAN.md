@@ -24,7 +24,8 @@ public since 2026-11-26 (§16); `ci` runs on every push. The image is
 `ghcr.io/oktul/eid-tara-remote`; `v1.0.0` is released from `release/1.0`
 on 2026-11-26, before the acceptance runs, which need a published image
 (§14 Phase 5, §16), and `go-patch.yml` released `v1.0.1`, a builder digest
-update, the same day. Oktul's penetration test of 669dbc9 (v1.0.2), run
+update, the same day. `v1.0.2`, with Go 1.27.5 and the proxy TLS settings,
+is released since 2026-12-17 (§16). Oktul's penetration test of 669dbc9, run
 against the code on 2026-11-28, found nothing (§16). Still open: the PINNED
 gate, the other acceptance runs of §13 and the Phase 2 release
 verifications._
@@ -2235,6 +2236,30 @@ curve list holds only `x25519mlkem768`), and requirement 3 names the two
 groups with "or", so the Caddyfile stays as it is. A client that offers
 only that hybrid group falls back to `X25519` if it offers that too, and is
 refused otherwise. Revisit it when the pinned Caddy supports the group.
+
+**`v1.0.2` released (2026-12-17, owner: "then release").** `release/1.0` was
+fast-forwarded to `dd6b39c` and `main` to `e3028b6`; `ci` passed on both
+before the annotated tag was pushed. `release.yml` run 50037152844 passed
+every job and moved `1.0` to the index digest `sha256:40f09098…4e0b1d`.
+
+- Checked after that, from this workstation with no registry login: `1.0.2`
+  and `1.0` resolve to that digest; `cosign verify` (v3.1.3) passes with the
+  identity and issuer of `docs/SETUP.md` 9; the pulled linux/amd64 image
+  reports `1.0.2`, carries revision `dd6b39c` and passes
+  `.github/scripts/smoke.sh`; `govulncheck -mode=binary` finds no
+  vulnerabilities in its binary.
+- The release notes say "Upgrade: recommended", for the four Go
+  vulnerabilities, and tell customers to update their own proxy by
+  2027-02-22. A Claude session drafted them and the owner published them
+  unchanged ("Publish and finish"). The release is marked latest.
+- The branch tip is the latest tag's commit again, so `go-patch.yml` can
+  resume on `release/1.0` at its next daily run. Its issue and the weekly
+  scan's issue are closed as fixed by this release.
+- `main` also drops a hostname from a comment in `.github/dependabot.yml`
+  (owner, 2026-12-17). It remains in the public history.
+
+The release record and the Dependabot comment were not read by another
+agent; they change no code.
 
 Primary references consulted for the review on 2026-10-15:
 
