@@ -18,11 +18,11 @@ releases of the relay.
 
 ## Supported lines
 
-| Line | Branch        | Image tag | Latest release | End of support                  |
-| ---- | ------------- | --------- | -------------- | ------------------------------- |
-| 1.0  | `release/1.0` | `:1.0`    | `v1.0.2`       | Until 1.1 is released           |
+| Line | Branch        | Image tag | Releases | End of support |
+| ---- | ------------- | --------- | -------- | -------------- |
+| 1.0  | `release/1.0` | `:1.0`    | [Published releases](https://github.com/Oktul/eID-TARA-remote/releases) | See [policy](#policy) |
 
-This table lists every supported line with its exact end-of-support date:
+This table records end-of-support dates as they are determined:
 
 - the newest minor of the current major is supported until the next minor
   is released; that date is entered here when it happens;
