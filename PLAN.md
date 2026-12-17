@@ -2219,6 +2219,23 @@ internal CA in place of ACME a Go 1.27.5 client gets TLS 1.3 with
 TLS 1.1; the leaf key is P-384 and HSTS is sent. A client that offers only
 P-256 key exchange is refused. Issuance by Let's Encrypt was not tested.
 
+**Codex round on `v1.0.2` and Go 1.27.5 (2026-12-17).** Codex reviewed both
+branches (`claude/release-1.0.2-go-1.27.5`, `claude/go-1.27.5-main`) and the
+commits no Codex round had covered: `7ea56f3`, `6e2957d` and `8a7c8f3`. It
+found no blocker for the release and two documentation defects. The Caddy
+guidance said that deleting a stored certificate replaces it at once and
+did not separate the leaf key from the CA chain; `docs/SUPPORT.md` named a
+latest release that each automatic patch would make stale. Its sandbox could
+not write commits, so a Claude session applied its two patches unchanged,
+with its messages, and checked them in round 3.
+
+Codex also noted that the Caddyfile does not offer `SecP384r1MLKEM1024`, the
+other hybrid group Atlassian names. Caddy 2.11.7 has no setting for it (its
+curve list holds only `x25519mlkem768`), and requirement 3 names the two
+groups with "or", so the Caddyfile stays as it is. A client that offers
+only that hybrid group falls back to `X25519` if it offers that too, and is
+refused otherwise. Revisit it when the pinned Caddy supports the group.
+
 Primary references consulted for the review on 2026-10-15:
 
 - [Forge Remote essentials](https://developer.atlassian.com/platform/forge/remote/essentials/)
