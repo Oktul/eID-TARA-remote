@@ -2083,9 +2083,10 @@ the latest tag's commit.
 
 Left for the owner, not changed:
 
-- An automatic Go patch (§12) leaves the deploy files' pin and the
-  "Latest release" cell in `docs/SUPPORT.md` one release behind at its own
-  tag. `go-patch.yml` could update both in the commit it tags.
+- Automatic Go patches (§12) preserve the deploy files' pin. Set it to the
+  release you copied the files from, as described in the README and setup guide.
+
+On 2026-12-17, the support table was updated to link to the published releases.
 
 A Claude session wrote both branches (`claude/release-1.0.2` on
 `release/1.0`, `claude/sync-1.0.2` on `main`). The review was one
